@@ -1,174 +1,189 @@
-# Diamond-Price-Estimation
+# 💎 Diamond Price Estimation
+
+**MITS SIP 2026 | Supervised Machine Learning Project**
 
 ## 📌 Project Overview
 
-Diamond Price Estimation is a Machine Learning-based project that predicts the estimated price of a diamond using its characteristics and attributes.
+Diamond Price Estimation is a supervised machine learning project that predicts the estimated price of diamonds in USD based on their physical characteristics and quality attributes.
 
-The main objective of this project is to build and compare multiple Machine Learning regression models and develop a user-friendly interface where users can enter diamond details and get an estimated price.
+The project explores how different diamond features influence prices and compares a Carat-only Linear Regression model with multiple regression algorithms using all available features.
 
 ## 🎯 Project Objectives
 
-- Analyze and understand the diamond dataset using Exploratory Data Analysis (EDA).
+- Perform Exploratory Data Analysis (EDA).
+- Understand relationships between diamond features and prices.
 - Perform data cleaning and preprocessing.
-- Train and compare multiple Machine Learning regression models.
-- Identify the best-performing model using evaluation metrics.
-- Develop an interactive frontend for diamond price prediction.
-- Provide understandable insights into the model's predictions.
+- Build a Carat-only Linear Regression baseline model.
+- Train and evaluate multiple regression algorithms.
+- Compare models using MAE, RMSE and R² Score.
+- Identify the best-performing full-feature model.
+- Save the final trained model using Joblib.
+- Generate price predictions for unseen test data.
 
-## 🚀 Key Features
+## 📂 Dataset Description
 
-- **Diamond Price Prediction:** Predict estimated diamond prices based on input features.
-- **Multiple ML Models:** Train and compare different regression algorithms.
-- **Model Comparison:** Compare models using MAE, RMSE and R² score.
-- **Data Visualization:** Display useful graphs and insights from the dataset.
-- **Explain My Price:** Show which diamond features influence the prediction.
-- **What-if Simulator:** Explore how changing diamond attributes affects the estimated price.
-- **Smart Diamond Finder:** Find suitable diamond records within a selected budget using the available dataset.
+The project uses the Diamonds benchmark dataset.
 
-## 🛠️ Technologies Used
+**Target Variable:** `price`
 
-| Technology | Purpose |
+**Input Features:**
+
+| Feature | Description |
 |---|---|
-| Python | Programming language |
-| Pandas | Data manipulation |
-| NumPy | Numerical operations |
-| Matplotlib | Data visualization |
-| Seaborn | Statistical visualization |
-| Scikit-learn | Machine Learning |
-| Streamlit | Frontend development |
-| Plotly | Interactive visualizations |
-| Git & GitHub | Version control and collaboration |
-| Jupyter Notebook | EDA and experimentation |
+| carat | Weight of the diamond |
+| cut | Quality of diamond cut |
+| color | Diamond color grade |
+| clarity | Diamond clarity grade |
+| depth | Total depth percentage |
+| table | Width of the diamond's top relative to its widest point |
+| x | Length in mm |
+| y | Width in mm |
+| z | Depth in mm |
 
-## 🤖 Machine Learning Models
+The `sample_id` column is used only for identifying test records and is not used as a model feature.
 
-The project will experiment with multiple regression algorithms, including:
+## 🧹 Data Preprocessing
+
+The preprocessing workflow includes:
+
+- Checking missing values.
+- Checking duplicate records.
+- Separating numerical and categorical features.
+- Scaling numerical features using StandardScaler.
+- Encoding categorical features using OneHotEncoder.
+- Preparing training and validation datasets.
+
+A Scikit-learn preprocessing pipeline is used to apply transformations consistently.
+
+## 🤖 Machine Learning Algorithms
+
+The following regression algorithms are implemented:
 
 1. Linear Regression
-2. Decision Tree Regressor
-3. Random Forest Regressor
-4. Gradient Boosting Regressor
-5. Support Vector Regression (SVR)
+2. Random Forest Regressor
+3. Decision Tree Regressor
+4. Support Vector Regression (SVR)
+5. Gradient Boosting Regressor
 
-The final best-performing model will be selected based on evaluation results.
+A Carat-only Linear Regression model is also trained as a baseline for comparison.
 
-## 📊 Model Evaluation Metrics
+## 📊 Model Evaluation
 
-The models will be evaluated using:
+Models are evaluated using:
 
-- **MAE (Mean Absolute Error):** Measures the average absolute prediction error.
-- **RMSE (Root Mean Squared Error):** Measures prediction error while penalizing larger errors.
+- **MAE (Mean Absolute Error):** Measures average absolute prediction error.
+- **RMSE (Root Mean Squared Error):** Penalizes larger prediction errors.
 - **R² Score:** Measures how well the model explains the variation in diamond prices.
 
-## 📁 Project Structure
+The best full-feature model is selected based on validation performance.
+
+## 🏆 Final Model
+
+Random Forest Regressor was the best-performing full-feature model in the recorded validation results.
+
+The final trained model is saved using Joblib, including its preprocessing steps.
+
+**Saved Model:** `diamond_price_model.joblib`
+
+## 🗂️ Project Structure
 
 ```text
-Diamond-Price-Intelligence/
+Diamond-Price-Estimation/
 │
 ├── data/
 │   ├── train.csv
 │   ├── validation.csv
-│   └── test_inputs.csv
+│   ├── test_inputs.csv
+│   ├── model_comparison_results.csv
+│   └── test_predictions.csv
 │
-├── notebooks/
-│   └── eda.ipynb
-│
-├── src/
-│   ├── preprocessing.ipynb
+├── source/
+│   ├── eda.ipynb
+│   ├── data_preprocessing.ipynb
 │   ├── ml_model.ipynb
-│   └── evaluate.ipynb
+│   └── ml_model_comparision.ipynb
 │
 ├── models/
+│   └── diamond_price_model.joblib
 │
-├── app/
-│   └── Home.py
-│
-├── tests/
-│
-├── reports/
-│
-├── requirements.txt
+├── test_inputs.ipynb
 ├── README.md
 └── .gitignore
 ```
 
-*Note: The project structure may be updated as development progresses.*
+## ⚙️ Installation
 
-## ⚙️ Installation and Setup
-
-### 1. Clone the Repository
+Clone the repository:
 
 ```bash
-git clone https://github.com/sakshiprajapati53-ctrl/Diamond-Price-Estimation
+git clone https://github.com/sakshiprajapati53-ctrl/Diamond-Price-Estimation.git
 ```
 
-### 2. Navigate to the Project Folder
+Move into the project directory:
 
 ```bash
-cd Diamond-Price-Intelligence
+cd Diamond-Price-Estimation
 ```
 
-### 3. Create a Virtual Environment
+Create a virtual environment:
 
 ```bash
-python -m venv .venv
+python -m venv venv
 ```
 
-### 4. Activate the Virtual Environment
-
-For Windows:
+Activate it on Windows:
 
 ```bash
-.venv\Scripts\activate
+venv\Scripts\activate
 ```
 
-### 5. Install Required Libraries
+Install the required libraries:
 
 ```bash
-pip install -r requirements.txt
+pip install pandas numpy matplotlib seaborn scikit-learn joblib jupyter
 ```
 
-### 6. Run the Application
+## 🚀 Project Execution
 
-```bash
-streamlit run app/Home.py
-```
+1. Run the EDA notebook to understand the dataset.
+2. Run the data preprocessing notebook.
+3. Run `ml_model.ipynb` to train and evaluate regression models.
+4. Run `ml_model_comparision.ipynb` to compare model performance.
+5. Save the selected final model using Joblib.
+6. Run the test notebook to load the saved model and predict diamond prices.
+7. Predictions are saved in `data/test_predictions.csv`.
 
-*The application command will be applicable once the Streamlit frontend is implemented.*
+## 📈 Prediction Output
 
-## 👥 Team Members and Responsibilities
+The final prediction file contains:
 
-| Member | Responsibility |
+| Column | Description |
 |---|---|
-| Member 1 | Data Analysis, EDA and Data Preprocessing |
-| Member 2 | Machine Learning Model Development and Evaluation |
-| Member 3 | Frontend Development and Project Integration, Deployment |
+| sample_id | Unique test record identifier |
+| predicted_price | Estimated diamond price in USD |
 
-## 🔄 GitHub Collaboration Workflow
+## 🛠️ Technologies Used
 
-We use Git and GitHub for collaborative development.
+- Python
+- Pandas
+- NumPy
+- Matplotlib
+- Seaborn
+- Scikit-learn
+- Joblib
+- Jupyter Notebook
+- Git and GitHub
 
-1. Clone the shared repository.
-2. Create an individual working branch.
-3. Work on assigned tasks.
-4. Commit and push changes to the respective branch.
-5. Create a Pull Request.
-6. Review and merge approved changes into the main branch.
+## 👥 Project Information
 
-Example branch names:
+**Program:** MITS SIP 2026
 
-- `member1-feature/data-eda`
-- `member2-feature/ml-model`
-- `member3-feature/frontend`
+**Project:** Diamond Price Estimation
 
-## 📈 Expected Outcome
+**Domain:** Supervised Machine Learning / Regression
 
-The expected outcome is an interactive Diamond Price Estimation application that uses Machine Learning regression models to estimate diamond prices, compare model performance and provide useful insights into diamond attributes.
+## 📝 Conclusion
 
-## ⚠️ Disclaimer
+This project demonstrates how supervised machine learning regression algorithms can estimate diamond prices using physical and quality-related features.
 
-The predicted price is a machine learning-based estimate derived from the available dataset. It should not be considered a guaranteed market price or professional diamond valuation.
-
-## 📌 Project Status
-
-🚧 Currently under development.
+It also evaluates whether using multiple diamond attributes improves prediction performance compared with a model based only on carat weight.
