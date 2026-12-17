@@ -1,13 +1,32 @@
 import streamlit as st
 import textwrap
+from pathlib import Path
+import joblib
+import pandas as pd
+
+
+# MODEL LOADING----------------------------------------
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+MODEL_PATH = BASE_DIR / "models" / "diamond_price_model.joblib"
+
+
+@st.cache_resource
+def load_model():
+    model = joblib.load(MODEL_PATH)
+    return model
 
 # ---------------- PAGE CONFIG ----------------
 st.set_page_config(
-    page_title="DIAMOND IQ | The Art of Diamond Valuation",
+    page_title="DIAMOND IQ ◇ | The Art of Diamond Valuation",
     page_icon="◇",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
+# ---------------- LOAD MODEL ----------------
+
+model = load_model()
 
 # ---------------- CUSTOM CSS ----------------
 st.markdown(textwrap.dedent("""
@@ -46,7 +65,7 @@ header, footer, #MainMenu {
 h1, h2, h3 {
     font-family: 'Playfair Display', serif !important;
     font-weight: 400 !important;
-    color: #292722 !important;
+    color: #292722;
 }
 
 p, label {
@@ -477,6 +496,73 @@ div[data-testid="stForm"] button:hover {
     color: #292722;
     font-size: 14px;
 }
+
+/* Guaranteed high-contrast Estimated Value card */
+.price-result-card {
+    background: linear-gradient(135deg, #FFFFFF, #F3ECE2) !important;
+    border: 1px solid #C9BBAA !important;
+    border-radius: 22px !important;
+    padding: 32px 24px !important;
+    text-align: center !important;
+    box-shadow: 0 12px 32px rgba(41, 39, 34, 0.08) !important;
+    margin-bottom: 24px !important;
+}
+
+.price-result-label {
+    color: #8D7762 !important;
+    font-family: 'DM Sans', sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 3.5px !important;
+    text-transform: uppercase !important;
+    margin-bottom: 10px !important;
+}
+
+.price-result-value {
+    color: #292722 !important;
+    font-family: 'Playfair Display', serif !important;
+    font-size: 54px !important;
+    font-weight: 500 !important;
+    line-height: 1.1 !important;
+    margin: 0 !important;
+}
+
+.price-result-sub {
+    color: #6E675F !important;
+    font-family: 'DM Sans', sans-serif !important;
+    font-size: 13px !important;
+    margin-top: 12px !important;
+}
+
+/* Force ALL nested st.metric label and value text to be crisp */
+[data-testid="stMetric"] {
+    background: rgba(255, 255, 255, 0.85) !important;
+    border: 1px solid rgba(41, 39, 34, 0.14) !important;
+    border-radius: 14px !important;
+    padding: 14px 16px !important;
+}
+
+[data-testid="stMetricLabel"] label,
+[data-testid="stMetricLabel"] p,
+[data-testid="stMetricLabel"] span,
+[data-testid="stMetricLabel"] div {
+    color: #7A6552 !important;
+    opacity: 1 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase !important;
+}
+
+[data-testid="stMetricValue"] label,
+[data-testid="stMetricValue"] p,
+[data-testid="stMetricValue"] span,
+[data-testid="stMetricValue"] div {
+    color: #292722 !important;
+    opacity: 1 !important;
+    font-family: 'Playfair Display', serif !important;
+    font-size: 26px !important;
+}
 </style>
 """).strip(), unsafe_allow_html=True)
 
@@ -719,7 +805,6 @@ Precision meets elegance in every valuation.
     st.markdown('<div class="bottom-note">POWERED BY ADVANCED MACHINE LEARNING</div>', unsafe_allow_html=True)
 
 
-
 # ---------------- ESTIMATE PAGE ----------------
 elif st.session_state.page == "Estimate":
 
@@ -748,7 +833,6 @@ elif st.session_state.page == "Estimate":
 
         # -------- LEFT BENTO: 01 THE FOUR CS --------
         with left_bento:
-            st.markdown('<div class="bento-panel">', unsafe_allow_html=True)
             st.markdown('<div class="bento-kicker">01 · THE FOUR CS</div>', unsafe_allow_html=True)
 
             carat = st.slider(
@@ -776,11 +860,9 @@ elif st.session_state.page == "Estimate":
                 "Clarity grade",
                 ["IF", "VVS1", "VVS2", "VS1", "VS2", "SI1", "SI2", "I1"]
             )
-            st.markdown('</div>', unsafe_allow_html=True)
 
         # -------- RIGHT BENTO: 02 PHYSICAL MEASUREMENTS --------
         with right_bento:
-            st.markdown('<div class="bento-panel">', unsafe_allow_html=True)
             st.markdown('<div class="bento-kicker">02 · PHYSICAL MEASUREMENTS</div>', unsafe_allow_html=True)
             st.markdown(
                 '<div class="bento-sub">Adjust proportions and dimensions (mm).</div>',
@@ -835,7 +917,6 @@ elif st.session_state.page == "Estimate":
                     step=0.1,
                     format="%.1f mm"
                 )
-            st.markdown('</div>', unsafe_allow_html=True)
 
         # -------- SUMMARY BAR + SUBMIT --------
         lw_ratio = (x / y) if y else 0.0
@@ -857,9 +938,9 @@ elif st.session_state.page == "Estimate":
             use_container_width=True
         )
 
-    # -------- FORM SUBMISSION --------
+    # -------- FORM SUBMISSION & PRICE PREDICTION --------
     if submitted:
-        st.session_state.diamond_input = {
+        diamond_input = {
             "carat": carat,
             "cut": cut,
             "color": color,
@@ -871,22 +952,75 @@ elif st.session_state.page == "Estimate":
             "z": z
         }
 
-        st.markdown(
-            '<div class="captured-summary">'
-            f'<strong>Profile Saved:</strong> {carat:.2f} ct · {cut} · {color} · {clarity} '
-            f'({x:.1f} × {y:.1f} × {z:.1f} mm).<br>'
-            '<span style="color:#6E675F;font-size:12.5px;">'
-            'Your diamond details are ready for valuation. The trained prediction model '
-            'will be connected in the next integration stage.'
-            '</span></div>',
-            unsafe_allow_html=True
-        )
+        input_df = pd.DataFrame([diamond_input])
+        st.session_state.diamond_input = diamond_input
 
+        try:
+            predicted_price = model.predict(input_df)[0]
+            st.session_state.predicted_price = float(predicted_price)
+
+            st.markdown("---")
+
+            st.markdown(
+                f'<div class="price-result-card">'
+                f'<div class="price-result-label">YOUR DIAMOND\'S ESTIMATED VALUE</div>'
+                f'<div class="price-result-value">${predicted_price:,.2f}</div>'
+                f'<div class="price-result-sub">Estimated price generated by Random Forest Regression</div>'
+                f'</div>',
+                unsafe_allow_html=True
+            )
+
+            st.markdown(
+                '<h3 style="color: #292722; font-family: \'Playfair Display\', serif; '
+                'font-weight: 400; margin-bottom: 12px;">Diamond Profile</h3>',
+                unsafe_allow_html=True
+            )
+
+            col1, col2, col3, col4 = st.columns(4)
+            col1.metric("Carat", f"{carat:.2f} ct")
+            col2.metric("Cut", cut)
+            col3.metric("Color", color)
+            col4.metric("Clarity", clarity)
+
+            col5, col6, col7, col8 = st.columns(4)
+            col5.metric("Depth", f"{depth:.1f}%")
+            col6.metric("Table", f"{table:.1f}%")
+            col7.metric("Length", f"{x:.1f} mm")
+            col8.metric("Width", f"{y:.1f} mm")
+
+            st.markdown(
+                f'<p style="color: #6E675F; font-size: 13px; margin-top: 10px; margin-bottom: 14px;">'
+                f'Diamond dimensions: {x:.1f} × {y:.1f} × {z:.1f} mm</p>',
+                unsafe_allow_html=True
+            )
+
+            st.markdown(
+                '<div style="'
+                'background: rgba(255, 255, 255, 0.72); '
+                'border: 1px solid rgba(141, 119, 98, 0.30); '
+                'border-radius: 14px; '
+                'padding: 14px 18px; '
+                'color: #51483F; '
+                'font-family: \'DM Sans\', sans-serif; '
+                'font-size: 13px; '
+                'margin-bottom: 12px;">'
+                'This is a machine-learning-based price estimate, '
+                'not a certified professional diamond appraisal.'
+                '</div>',
+                unsafe_allow_html=True
+            )
+
+        except Exception as e:
+            st.error("Unable to generate diamond price prediction.")
+            st.exception(e)
+
+    # -------- BACK TO HOME --------
     st.write("")
 
     if st.button("← Back to Home"):
         navigate("Home")
-# ---------------- ABOUT PAGE ----------------
+
+
 # ---------------- ABOUT PAGE ----------------
 elif st.session_state.page == "About":
 
